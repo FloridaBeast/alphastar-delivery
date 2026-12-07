@@ -51,6 +51,18 @@
   <a href="#/orders" data-tab="orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H4V2zm8 1.5V8h4.5zM7 12h10v2H7zm0 4h10v2H7z"/></svg><span>My orders</span></a>
   <a href="#/more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 0 1 1 1v9.6l3.3-3.3 1.4 1.4L12 17.4l-5.7-5.7 1.4-1.4L11 13.6V4a1 1 0 0 1 1-1zM5 19h14v2H5z"/></svg><span>Get app</span></a>
 </nav>
+<div id="inst-banner" class="inst-banner" hidden role="region" aria-label="Install the app">
+  <img src="icons/icon-192.png" alt="" width="40" height="40">
+  <div class="inst-banner-copy">
+    <b>Get the AlphaStar Delivery app</b>
+    <span>Add it to your Home Screen — no app store</span>
+  </div>
+  <button type="button" class="btn btn-red btn-sm" id="inst-banner-btn">Install app</button>
+  <button type="button" class="inst-x" id="inst-banner-x" aria-label="Dismiss">×</button>
+</div>
+<div id="inst-sheet" class="modal inst-modal" hidden role="dialog" aria-modal="true" aria-labelledby="inst-sheet-t">
+  <div class="sheet"><div id="inst-sheet-body"></div></div>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script src="data/catalog.js"></script>
 <script src="data/zips.js"></script>

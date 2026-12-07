@@ -87,7 +87,7 @@ function route(){if(!ageOk()){gate();return}
   $$(".tabs a").forEach(function(a){a.classList.toggle("on",a.getAttribute("data-tab")===tab)});
   var r={home:home,menu:function(){menu(seg[1]||"all",q.get("q")||"")},p:function(){detail(decodeURIComponent(seg[1]||""))},cart:cartView,checkout:checkout,
     sent:function(){sent(seg[1])},orders:orders,zone:zoneView,more:install,staff:function(){staff(seg[1]||"board")}}[seg[0]||"home"]||home;
-  r();window.scrollTo(0,0);paintBadge();paintOpen()}
+  r();window.scrollTo(0,0);paintBadge();paintOpen();maybeShowInstall()}
 window.addEventListener("hashchange",route);
 function foot(){return '<div class="foot">'+esc(SHOP.name)+' \u00b7 <a href="'+SHOP.maps+'" target="_blank" rel="noopener">'+esc(SHOP.addr)+'</a> \u00b7 <a class="phone" href="'+SHOP.tel+'">'+SHOP.phone+'</a><br>21+ only. Valid government photo ID checked at the door. We don\u2019t ship or mail vape products.<br><a href="'+SHOP.terms+'" target="_blank" rel="noopener">Terms of Use</a> \u00b7 <a href="'+SHOP.site+'" target="_blank" rel="noopener">AStarVapes.com</a> \u00b7 Menu from '+esc(C.stockAsOf)+'<br><br><a class="staff-link" href="#/staff">Staff</a></div>'}
 /* home */
@@ -273,21 +273,87 @@ function geocode(addr,cb){var name="asvgeo"+Date.now(),s=document.createElement(
  s.onerror=function(){fin("network")};s.src="https://geocoding.geo.census.gov/geocoder/locations/onelineaddress?benchmark=Public_AR_Current&format=jsonp&callback="+name+"&address="+encodeURIComponent(addr);document.head.appendChild(s)}
 
 /* install / download */
-var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var b=$("#inst-btn");if(b){b.hidden=false;$("#inst-wait").hidden=true}});
-window.addEventListener("appinstalled",function(){deferred=null;toast("AlphaStar Delivery installed");if(/more/.test(location.hash))install()});
+var deferred=null,instAutoOpened=false;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;var b=$("#inst-btn");if(b){b.hidden=false;var w=$("#inst-wait");if(w)w.hidden=true}var sb=$("#inst-sheet-btn");if(sb){sb.hidden=false;var sw=$("#inst-wait-sheet");if(sw)sw.hidden=true}});
+window.addEventListener("appinstalled",function(){deferred=null;toast("AlphaStar Delivery installed");hideInstBanner();closeInstSheet();if(/more/.test(location.hash))install()});
 function standalone(){return(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
 function isIOS(){return/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
-function install(){var ios=isIOS(),inst=standalone();
- var share='<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 2l4 4-1.4 1.4L13 5.8V15h-2V5.8L9.4 7.4 8 6zM5 10h3v2H6v8h12v-8h-2v-2h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1z"/></svg>';
- var android='<div class="card" id="android"><h2>Android (Chrome, Samsung Internet, Edge)</h2><button class="btn btn-red btn-block" id="inst-btn"'+(deferred?'':' hidden')+'>Install AlphaStar Delivery</button><p class="muted" id="inst-wait"'+(deferred?' hidden':'')+'>If you don\u2019t see an Install button, open your browser menu <span class="kbd">\u22ee</span> and tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>';
- var iphone='<div class="card" id="iphone"><h2>iPhone &amp; iPad</h2><ol class="ios-steps"><li>Open this page in <b>Safari</b>.</li><li>Tap the <span class="kbd">'+share+' Share</span> button (bottom of the screen on iPhone, top right on iPad).</li><li>Scroll down and tap <b>Add to Home Screen</b>.</li><li>Keep the name <b>AlphaStar</b> and tap <b>Add</b>.</li><li>Open AlphaStar from your home screen.</li></ol><p class="fine">On iOS 16.4 or later you can also do this from Chrome or Edge using their Share button.</p></div>';
+function isInAppBrowser(){var ua=navigator.userAgent||"";if(!isIOS())return false;return /CriOS|FxiOS|EdgiOS|OPiOS|DuckDuckGo|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter|TikTok|Snapchat|LinkedInApp|GSA\//i.test(ua)}
+function inAppName(){var ua=navigator.userAgent||"";if(/Instagram/i.test(ua))return"Instagram";if(/FBAN|FBAV|FB_IAB/i.test(ua))return"Facebook";if(/CriOS/i.test(ua))return"Chrome";if(/FxiOS/i.test(ua))return"Firefox";if(/EdgiOS/i.test(ua))return"Edge";return"this browser"}
+function wantInstall(){try{return new URLSearchParams(location.search).get("install")==="1"}catch(e){return false}}
+function instDismissed(){return !!load("asv_inst_dismiss",null)}
+function appInstallUrl(){var u=location.origin+(location.pathname||"/");if(u.slice(-1)!=="/")u+="/";return u+"?install=1"}
+function shareSvg(){return '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path fill="currentColor" d="M12 2l4.2 4.2-1.4 1.4L13 5.8V15h-2V5.8L9.2 7.6 7.8 6.2 12 2zM5 9h3v2H6v10h12V11h-2V9h3a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V10a1 1 0 0 1 1-1z"/></svg>'}
+function plusSvg(){return '<svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" d="M11 7h2v5h5v2h-5v5h-2v-5H6v-2h5z"/></svg>'}
+function hideInstBanner(){var b=$("#inst-banner");if(b)b.hidden=true;document.body.classList.remove("has-inst-banner")}
+function showInstBanner(){var b=$("#inst-banner");if(!b)return;b.hidden=false;document.body.classList.add("has-inst-banner")}
+function closeInstSheet(){var el=$("#inst-sheet");if(el)el.hidden=true}
+function maybeShowInstall(){
+  if(!ageOk()||standalone()){hideInstBanner();closeInstSheet();return}
+  if(wantInstall()&&!instAutoOpened){instAutoOpened=true;openInstSheet();return}
+  if(instDismissed()){hideInstBanner();return}
+  if($("#inst-sheet")&&!$("#inst-sheet").hidden)return;
+  showInstBanner()}
+function dismissInstBanner(){save("asv_inst_dismiss",{at:Date.now()});hideInstBanner();closeInstSheet()}
+function promptInstall(){
+  if(!deferred){openInstSheet();return}
+  deferred.prompt();
+  deferred.userChoice.then(function(c){toast(c.outcome==="accepted"?"Installing\u2026":"Install dismissed");deferred=null;
+    var b=$("#inst-btn");if(b){b.hidden=true;var w=$("#inst-wait");if(w)w.hidden=false}
+    var sb=$("#inst-sheet-btn");if(sb){sb.hidden=true;var sw=$("#inst-wait-sheet");if(sw)sw.hidden=false}
+    if(c.outcome==="accepted"){hideInstBanner();closeInstSheet()}})}
+function openInstSheet(){
+  hideInstBanner();
+  var el=$("#inst-sheet"),body=$("#inst-sheet-body");if(!el||!body)return;
+  body.innerHTML=instSheetHtml();
+  el.hidden=false;
+  var p=$("#inst-sheet-btn");if(p)p.onclick=promptInstall;
+  var c=$("#inst-copy");if(c)c.onclick=function(){copy(appInstallUrl())};
+  function close(){closeInstSheet();maybeShowInstall()}
+  var x=$("#inst-sheet-x"),g=$("#inst-sheet-done");if(x)x.onclick=close;if(g)g.onclick=close;
+  el.onclick=function(e){if(e.target===el)close()}}
+function iosStepsHtml(id){
+  return '<ol class="ios-visual"'+(id?' id="'+id+'"':'')+'>'+
+    '<li><span class="ios-ic" aria-hidden="true">'+shareSvg()+'</span><div><b>Tap Share</b><span>The square with the arrow pointing up \u2014 at the bottom of the Safari toolbar on iPhone, or at the top right on iPad.</span></div></li>'+
+    '<li><span class="ios-ic" aria-hidden="true">'+plusSvg()+'</span><div><b>Tap Add to Home Screen</b><span>Scroll down the share list if you don\u2019t see it right away.</span></div></li>'+
+    '<li><span class="ios-ic ios-ic-add" aria-hidden="true">Add</span><div><b>Tap Add</b><span>Keep the name <b>AlphaStar</b>, then open the app from your Home Screen.</span></div></li>'+
+    '</ol>'}
+function inAppHtml(){
+  var n=inAppName();
+  return '<div class="warnbox" id="inst-iap"><b>Open this link in Safari to install.</b> On iPhone, '+esc(n)+' can\u2019t add this app to your Home Screen. Copy the link, then paste it in Safari.</div>'+
+    '<ol class="ios-visual">'+
+    '<li><span class="ios-ic" aria-hidden="true">1</span><div><b>Copy the link</b><span>Use the button below.</span></div></li>'+
+    '<li><span class="ios-ic" aria-hidden="true">2</span><div><b>Open Safari</b><span>Safari is the compass icon on your Home Screen or in the Dock. Don\u2019t stay in '+esc(n)+'.</span></div></li>'+
+    '<li><span class="ios-ic" aria-hidden="true">3</span><div><b>Paste and go</b><span>Paste the link in Safari\u2019s address bar, then use Share \u2192 Add to Home Screen.</span></div></li>'+
+    '</ol>'+
+    '<button type="button" class="btn btn-red btn-block" id="inst-copy">Copy link</button>'+
+    '<p class="fine" id="inst-copy-url">'+esc(appInstallUrl())+'</p>'}
+function instSheetHtml(){
+  var ios=isIOS(),iab=isInAppBrowser(),inst=standalone();
+  var head='<button type="button" class="inst-x inst-sheet-x" id="inst-sheet-x" aria-label="Close">\u00d7</button>'+
+    '<div class="inst-hero"><img src="icons/icon-192.png" alt="AlphaStar Delivery app icon"><div><h2 id="inst-sheet-t" style="margin:0">Get the AlphaStar Delivery app</h2><div class="muted">Free \u00b7 No app store \u00b7 Menu works offline</div></div></div>';
+  if(inst)return head+'<div class="okbox" style="margin-top:14px"><b>You\u2019re using the installed app.</b> Find it on your Home Screen any time.</div>';
+  if(iab)return head+inAppHtml();
+  if(ios)return head+iosStepsHtml("inst-ios-steps")+'<button type="button" class="btn btn-dark btn-block" id="inst-sheet-done">Got it</button>';
+  var can=!!deferred;
+  return head+(can?'<button type="button" class="btn btn-red btn-block" id="inst-sheet-btn">Install app</button>':'')+
+    '<p class="muted" id="inst-wait-sheet"'+(can?" hidden":"")+'>Open your browser menu <span class="kbd">\u22ee</span> and tap <b>Install app</b> or <b>Add to Home screen</b>.</p>'+
+    '<button type="button" class="btn btn-light btn-block" id="inst-sheet-done">Got it</button>'}
+function install(){var ios=isIOS(),inst=standalone(),iab=isInAppBrowser();
+ var android='<div class="card" id="android"><h2>Android (Chrome, Samsung Internet, Edge)</h2><button class="btn btn-red btn-block" id="inst-btn"'+(deferred?"":" hidden")+'>Install AlphaStar Delivery</button><p class="muted" id="inst-wait"'+(deferred?" hidden":"")+'>If you don\u2019t see an Install button, open your browser menu <span class="kbd">\u22ee</span> and tap <b>Install app</b> or <b>Add to Home screen</b>.</p></div>';
+ var iphone='<div class="card" id="iphone"><h2>iPhone &amp; iPad (Safari)</h2>'+iosStepsHtml()+(iab?"":"<p class=\"fine\">Use Safari for the most reliable install. Chrome, Facebook, and Instagram on iPhone can\u2019t add the app \u2014 open the link in Safari instead.</p>")+'</div>';
  view.innerHTML='<h1>Get the app</h1><div class="card"><div class="inst-hero"><img src="icons/icon-192.png" alt="AlphaStar Delivery app icon"><div><h2 style="margin:0">AlphaStar Vapes Delivery</h2><div class="muted">Free \u00b7 No app store \u00b7 Menu works offline</div></div></div>'+
- (inst?'<div class="okbox" style="margin-top:14px"><b>You\u2019re using the installed app.</b> Find it on your home screen any time.</div>':'')+'</div>'+
- (inst?'':(ios?iphone+android:android+iphone))+
- '<div class="card"><h2>Why isn\u2019t it in the App Store or Google Play?</h2><p class="muted">Apple and Google don\u2019t allow apps that sell nicotine or vape products, so AlphaStar Delivery installs straight from our website instead. It\u2019s the same idea: an icon on your home screen that opens full screen.</p><button class="btn btn-light btn-sm" id="shr">Share the app link</button></div>'+foot();
+ (inst?'<div class="okbox" style="margin-top:14px"><b>You\u2019re using the installed app.</b> Find it on your Home Screen any time.</div>':'')+'</div>'+
+ (iab?'<div class="card">'+inAppHtml()+"</div>":"")+
+ (inst?"":(ios?iphone+android:android+iphone))+
+ '<div class="card"><h2>Why isn\u2019t it in the App Store or Google Play?</h2><p class="muted">Apple and Google don\u2019t allow apps that sell nicotine or vape products, so AlphaStar Delivery installs straight from our website instead. It\u2019s the same idea: an icon on your Home Screen that opens full screen.</p><button class="btn btn-light btn-sm" id="shr">Share the app link</button></div>'+foot();
  var b=$("#inst-btn");if(b)b.onclick=function(){if(!deferred)return;deferred.prompt();deferred.userChoice.then(function(c){toast(c.outcome==="accepted"?"Installing\u2026":"Install dismissed");deferred=null;b.hidden=true;$("#inst-wait").hidden=false})};
- $("#shr").onclick=function(){var u=location.href.split("#")[0].split("?")[0];if(navigator.share)navigator.share({title:"AlphaStar Vapes Delivery",text:"Request local delivery from AlphaStar Vapes in Brighton (21+).",url:u}).catch(function(){});else copy(u)}}
+ var c=$("#inst-copy");if(c)c.onclick=function(){copy(appInstallUrl())};
+ $("#shr").onclick=function(){var u=appInstallUrl();if(navigator.share)navigator.share({title:"AlphaStar Vapes Delivery",text:"Request local delivery from AlphaStar Vapes in Brighton (21+).",url:u}).catch(function(){});else copy(u)}}
+(function bindInstChrome(){
+  var btn=$("#inst-banner-btn");if(btn)btn.onclick=function(){if(deferred)promptInstall();else openInstSheet()};
+  var x=$("#inst-banner-x");if(x)x.onclick=dismissInstBanner;
+})();
 /* staff: order board, driver view, Colorado delivery log */
 function sOrders(){return load("asv_staff_orders",[])}function setSO(a){save("asv_staff_orders",a)}
 function sLog(){return load("asv_staff_log",[])}function setLog(a){save("asv_staff_log",a)}

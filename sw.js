@@ -1,5 +1,5 @@
 /* AlphaStar Delivery service worker: offline app shell + cached product photos. */
-const VERSION = 'asv-a8b8416c7d';
+const VERSION = 'asv-b77bbc19b5';
 const SHELL = ['./', './index.html', './app.css', './app.js', './data/catalog.js', './data/zips.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png', './icons/maskable-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png', './icons/logo-600.png'];
 const IMG = 'asv-img-v1';

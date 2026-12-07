@@ -138,6 +138,29 @@ pre.order{white-space:pre-wrap;background:#fff;border:1px dashed #999;border-rad
 .inst-hero{display:flex;gap:14px;align-items:center}
 .inst-hero img{width:84px;height:84px;border-radius:20px;flex:none}
 .ios-steps li{margin:6px 0 10px}
+
+.inst-banner{position:fixed;left:0;right:0;bottom:calc(70px + var(--safe-b));z-index:22;display:flex;align-items:center;gap:10px;background:#111;color:#fff;padding:10px 12px;border-top:3px solid var(--red);box-shadow:0 -6px 20px rgba(0,0,0,.28)}
+.inst-banner img{width:40px;height:40px;border-radius:10px;flex:none}
+.inst-banner-copy{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.inst-banner-copy b{font-family:var(--hf);font-size:.95rem}
+.inst-banner-copy span{font-size:.78rem;color:#D9D9D9}
+.inst-banner .btn{flex:none;padding:8px 14px}
+.inst-x{flex:none;width:36px;height:36px;border:0;background:transparent;color:#D9D9D9;font:700 1.5rem/1 var(--hf);cursor:pointer;border-radius:8px}
+.inst-x:hover{color:#fff;background:#2b2b2b}
+.inst-sheet-x{position:absolute;top:10px;right:10px;z-index:1}
+.inst-modal .sheet{position:relative}
+body.has-inst-banner{padding-bottom:calc(146px + var(--safe-b))}
+.ios-visual{list-style:none;margin:16px 0;padding:0;display:grid;gap:10px}
+.ios-visual li{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px}
+.ios-ic{flex:none;width:48px;height:48px;border-radius:12px;background:#111;color:#fff;display:grid;place-items:center;font:800 .95rem var(--hf)}
+.ios-ic-add{letter-spacing:.02em}
+.ios-visual li>div>b{display:block;font-family:var(--hf);margin-bottom:2px}
+.ios-visual li span:not(.ios-ic){display:block;color:var(--mut);font-size:.88rem}
+#inst-copy-url{word-break:break-all;margin:10px 0 0;text-align:center}
+@media(min-width:900px){
+  .inst-banner{left:16px;right:auto;bottom:24px;width:min(540px,calc(100vw - 32px));border-radius:16px;border:0;border-left:6px solid var(--red);box-shadow:0 10px 32px rgba(0,0,0,.3)}
+  body.has-inst-banner{padding-bottom:24px}
+}
 .kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:6px;background:#eee;font-weight:700}
 /* staff */
 .staff-bar{background:#FFD400;color:#111;font:800 .85rem var(--hf);text-align:center;padding:8px;border-radius:10px;margin-bottom:12px;letter-spacing:.03em}
@@ -165,6 +188,8 @@ table.log th{background:#111;color:#fff;font-family:var(--hf);position:sticky;to
 @media(min-width:700px){.modal{align-items:center}.modal .sheet{border-radius:18px}}
 .toast{position:fixed;left:50%;bottom:calc(84px + var(--safe-b));transform:translateX(-50%) translateY(20px);background:#111;color:#fff;padding:10px 16px;border-radius:99px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+body.has-inst-banner .toast{bottom:calc(160px + var(--safe-b))}
+@media(min-width:900px){body.has-inst-banner .toast{bottom:110px}}
 .foot{text-align:center;font-size:.78rem;color:var(--mut);padding:18px 0 6px}
 .foot a{color:var(--mut)}
 .foot a.phone,a[href^="tel"]{white-space:nowrap}
